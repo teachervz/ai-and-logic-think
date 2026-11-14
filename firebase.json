@@ -1,0 +1,9 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": ["firebase.json", "database.rules.json", "**/.*", "**/node_modules/**", "*.pdf", "index-نسخة-أصلية.html"]
+  },
+  "database": {
+    "rules": "database.rules.json"
+  }
+}

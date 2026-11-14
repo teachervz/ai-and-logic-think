@@ -1208,6 +1208,8 @@ const SLIDES = [
 const $  = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* إرسال إجابات الطالبات إلى عرض المعلمة (يُفعَّل من sync.js) */
+const report = (kind, data) => { try { window.SYNC_REPORT && window.SYNC_REPORT(kind, data); } catch(e){} };
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]} return a; };
 const mmss = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 const pastel = ['#EDE9FE','#FCE7F3','#E0F2FE','#D1FAE5','#FEF3C7','#FFE4E6'];
@@ -1616,8 +1618,10 @@ const T = {
         const b=document.createElement('span'); b.className='bubble'; const k=n++%pastel.length;
         b.style.background=pastel[k]; b.style.color=pastelInk[k]; b.style.rotate=((Math.random()-.5)*6)+'deg';
         b.textContent=txt; b.title='اضغطي للحذف'; b.onclick=()=>b.remove(); box.appendChild(b); Sound.pop(); };
-      $('.add',el).onclick=()=>{ add(inp.value); inp.value=''; inp.focus(); };
-      inp.onkeydown=e=>{ if(e.key==='Enter'){ add(inp.value); inp.value=''; } };
+      const send=()=>{ const t=inp.value.trim(); if(!t) return; add(t); report('idea',{t}); inp.value=''; };
+      ctx.addIdea=add;
+      $('.add',el).onclick=()=>{ send(); inp.focus(); };
+      inp.onkeydown=e=>{ if(e.key==='Enter') send(); };
       $('.idea',el).onclick=()=>{ if(ideas.length) add(ideas.pop()); else toast('انتهت الأفكار المقترحة 💡'); };
       mountTimer($('.timer',el), ctx);
     }
@@ -1719,8 +1723,9 @@ const T = {
       <div class="fb"></div>
       <div class="qtools"><button class="btn sm soft again">🔄 إعادة السؤال</button></div></div>`,
     init:(el,s,ctx)=>{
-      const fb=$('.fb',el), box=$('.opts',el);
+      const fb=$('.fb',el), box=$('.opts',el); let sent=false;
       const pick=i=>{ const b=$$('.opt',el)[i]; if(!b || box.classList.contains('solved') || b.classList.contains('wrong')) return;
+        if(!sent){ sent=true; report('mcq',{c:i, ok:i===s.answer}); }
         if(i===s.answer){ b.classList.add('correct'); box.classList.add('solved'); celebrate(); FX.claps(b);
           fb.innerHTML=`<span class="good">أحسنتِ! 👏 إجابة صحيحة</span>${s.explain?`<small>💡 ${s.explain}</small>`:''}`; }
         else { b.classList.add('wrong','shake'); setTimeout(()=>b.classList.remove('shake'),500); Sound.wrong();
@@ -1903,6 +1908,7 @@ const T = {
         $('.fb',el).innerHTML=res[cur]===true?'<span class="good">أحسنتِ! 👏 إجابة صحيحة</span>'+(it.fix?`<small>💡 ${it.fix}</small>`:''):'';
         $$('.dots i',el).forEach((d,i)=>{ d.className=(i===cur?'cur ':'')+(res[i]===true?'r':res[i]===false?'w':''); }); };
       const answer=v=>{ const it=s.items[cur]; if(res[cur]===true) return;
+        if(res[cur]===null) report('tf',{i:cur, ok:v===it.a});
         if(v===it.a){ res[cur]=true; celebrate(); } else { res[cur]=false; Sound.wrong(); $('.tf-card',el).classList.add('shake'); setTimeout(()=>$('.tf-card',el).classList.remove('shake'),500); }
         show(); if(v!==it.a) $('.fb',el).innerHTML='<span class="bad">حاولي مرة أخرى 💜</span>';
         if(res.every(r=>r===true)) setTimeout(()=>{ clap(); toast('🏆 أنهيتِ جميع العبارات بنجاح!'); },700); };
@@ -1934,6 +1940,7 @@ const T = {
       const item=$('.ch-item',el), btns=$('.ch-btns',el), start=$('.startC',el), fb=$('.fb',el);
       const end=msg=>{ clearInterval(iv); on=false; btns.style.display='none'; start.style.display=''; start.textContent='🔄 العبي مرة أخرى';
         item.innerHTML=`${msg}<br>نتيجتكِ: ${pts} من ${items.length} ${pts>=items.length*.7?'🏆':'💪'}`; fb.innerHTML='';
+        report('ch',{pts, n:items.length});
         if(pts>=items.length*.7){ celebrate(); clap(); } else Sound.bell(); };
       const showItem=()=>{ item.textContent=items[idx].t; item.style.animation='none'; item.offsetWidth; item.style.animation='rise .35s both'; };
       const tick=()=>{ left--; $('.tl',el).textContent=left; $('.bar i',el).style.width=(left/s.seconds*100)+'%'; if(left<=5&&left>0) Sound.tick(); if(left<=0) end('⏰ انتهى الوقت!'); };
@@ -2135,5 +2142,8 @@ if('speechSynthesis' in window) speechSynthesis.getVoices();
 
 Deck.build();
 </script>
+
+<!-- العرض التزامني: عرض المعلمة ↔ أجهزة الطالبات (Firebase) — الإعدادات داخل sync.js -->
+<script src="sync.js"></script>
 </body>
 </html>
