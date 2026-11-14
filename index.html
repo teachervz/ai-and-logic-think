@@ -794,7 +794,7 @@ const SLIDES = [
 
   /* 1) الشريحة الافتتاحية */
   { type:'title', anim:'zoom',
-    notes:'اضغطي زر «استمعي» ليرحّب الحاسب بالطالبات بصوته. اسألي بعدها: «هل تصدّقن أن الحاسب لا يفكر مثلنا؟ إذن كيف يبدو ذكيًا؟».' },
+    notes:'اسألي الطالبات: «هل تصدّقن أن الحاسب لا يفكر مثلنا؟ إذن كيف يبدو ذكيًا؟».' },
 
   /* 2) نواتج التعلم */
   { type:'goals', anim:'fade', stage:'نواتج التعلم', strategy:'🎯 أهداف واضحة',
@@ -1369,14 +1369,12 @@ const T = {
         <div class="kicker st">${LESSON.subject} • ${LESSON.grade}</div>
         <h1 class="st">${LESSON.title}</h1>
         <p class="sub st">${LESSON.subtitle}</p>
-        <div class="meta st"><span>👩‍🏫 ${LESSON.teacher}</span>${LESSON.school?`<span>🏫 ${LESSON.school}</span>`:''}<span>📅 ${new Date().toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'long'})}</span></div>
-        <button class="btn st say">🔊 استمعي.. الحاسب يرحّب بكنّ</button>
-      </div>
+        <div class="meta st"><span>👩‍🏫 ${LESSON.teacher}</span>${LESSON.school?`<span>🏫 ${LESSON.school}</span>`:''}<span>📅 ${new Date().toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'long'})}</span></div>      </div>
       <div class="orbit-wrap st">
         <div class="orbit-ring">${['🧩','🔣','⚖️','💡','♟️','🧠','🦾','🚁'].map((e,i)=>{const a=i/8*2*Math.PI;return `<span style="left:${50+50*Math.cos(a)}%;top:${50+50*Math.sin(a)}%">${e}</span>`}).join('')}</div>
         <div class="orbit-core"><span class="float">🤖</span></div>
       </div></div>`,
-    init:(el)=>{ $('.say',el).onclick=()=>say(LESSON.welcomeVoice); }
+    init:()=>{}
   },
 
   /* ---------- مراجعة المراقبة والتحكم: تصنيف مفتوح / مغلق ---------- */
