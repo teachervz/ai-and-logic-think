@@ -759,7 +759,8 @@ html,body{background:#03050F}
 const LESSON = {
   title:    'التفكير المنطقي والذكاء الاصطناعي',
   subtitle: 'الدرس السادس — حين تفكّر الآلة بالمنطق 🧠',
-  teacher:  'أ. رندا البلوي',
+  teacher:  'أ. نجلا صالح الرشيدي',
+  school:   'ثانوية مريم بنت عمران',
   subject:  'التفكير الناقد',
   grade:    'الصف الأول الثانوي',
   students: 30,                       // عدد الطالبات (يُستخدم في الاختيار العشوائي)
@@ -1368,7 +1369,7 @@ const T = {
         <div class="kicker st">${LESSON.subject} • ${LESSON.grade}</div>
         <h1 class="st">${LESSON.title}</h1>
         <p class="sub st">${LESSON.subtitle}</p>
-        <div class="meta st"><span>👩‍🏫 ${LESSON.teacher}</span><span>📅 ${new Date().toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'long'})}</span></div>
+        <div class="meta st"><span>👩‍🏫 ${LESSON.teacher}</span>${LESSON.school?`<span>🏫 ${LESSON.school}</span>`:''}<span>📅 ${new Date().toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'long'})}</span></div>
         <button class="btn st say">🔊 استمعي.. الحاسب يرحّب بكنّ</button>
       </div>
       <div class="orbit-wrap st">
