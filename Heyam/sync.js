@@ -38,7 +38,8 @@ const SYNC = {
   /* 3) وضع كل نوع من الشرائح على أجهزة الطالبات */
   modes: {
     answer: ['mcq', 'tf', 'challenge', 'brainstorm'],
-    read:   ['title', 'goals', 'read', 'tps', 'groups', 'hots', 'exit', 'closing']
+    read:   ['title', 'goals', 'read', 'tps', 'groups', 'hots', 'exit', 'closing',
+             'definition', 'flips', 'steps', 'robot', 'ksa', 'effects', 'values', 'summary']
     /* بقية الأنواع ← watch (تابعي الشرح مع المعلمة) */
   },
   sdk: 'https://www.gstatic.com/firebasejs/10.12.2/'
