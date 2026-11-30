@@ -752,8 +752,6 @@ html,body{background:#03050F}
 .vid-wrap.vert{grid-template-columns:auto 1fr;justify-content:center}
 .vid-wrap.vert .vframe{aspect-ratio:9/16;height:100%;max-height:800px;justify-self:center}
 .vid-wrap.vert .vframe video{object-fit:contain}
-.vmiss{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:#fff;font-size:30px;font-weight:800;line-height:1.7;padding:30px}
-.vframe.missing .vmiss{display:grid}
 </style>
 </head>
 <body>
@@ -1438,13 +1436,12 @@ const T = {
   /* ---------- فيديو: يعمل بالزر وعند انتهائه ننتقل للشريحة التالية ---------- */
   video:{
     html:s=>`${head(s)}<div class="s-body"><div class="vid-wrap${s.vertical?' vert':''}">
-      <div class="vframe st"><video src="${s.src}" preload="metadata" playsinline controls></video><div class="vmiss">🎬 لم يُضَف الفيديو بعد<br><small>ضعي الملف باسم <span dir="ltr">${s.src}</span> داخل مجلد العرض</small></div></div>
+      <div class="vframe st"><video src="${s.src}" preload="metadata" playsinline controls></video></div>
       <div class="vwatch st"><h3>👀 راقبي أثناء المشاهدة:</h3><ol>${s.watch.map(q=>`<li>${q}</li>`).join('')}</ol>
         <button class="btn play">▶ شاهدي الفيديو</button></div>
     </div></div>`,
     init:(el,s,ctx)=>{
       const v=$('video',el);
-      v.onerror=()=>$('.vframe',el).classList.add('missing');
       v.onloadedmetadata=()=>$('.vid-wrap',el).classList.toggle('vert', v.videoHeight>v.videoWidth);   // فيديو طولي ← إطار طولي
       $('.play',el).onclick=()=>{ v.play().catch(()=>{}); };
       v.onended=()=>{ if(Deck.els[Deck.cur]===el) Deck.next(); };
