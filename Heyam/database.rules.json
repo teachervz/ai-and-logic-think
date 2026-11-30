@@ -1,0 +1,89 @@
+{
+  "rules": {
+    "teachers": {
+      "$id": {
+        "name": {
+          ".read": true
+        },
+        "decks": {
+          "$deck": {
+            ".read": true
+          }
+        }
+      }
+    },
+    "staff": {
+      "$id": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || newData.val() + '' === root.child('teachers/' + $id + '/pin').val() + '')"
+        }
+      }
+    },
+    "rooms": {
+      "$id": {
+        ".read": "auth != null && root.child('teachers/' + $id).exists()",
+        ".write": "auth != null && root.child('staff/' + $id + '/' + auth.uid).exists()",
+        "answers": {
+          "$slide": {
+            "$team": {
+              ".write": "auth != null && root.child('teachers/' + $id).exists() && $team.matches(/^[0-9]{1,2}$/)"
+            }
+          }
+        },
+        "ideas": {
+          "$slide": {
+            "$key": {
+              ".write": "auth != null && root.child('teachers/' + $id).exists() && !data.exists()"
+            }
+          }
+        },
+        "presence": {
+          "$team": {
+            "$key": {
+              ".write": "auth != null && root.child('teachers/' + $id).exists()"
+            }
+          }
+        }
+      }
+    },
+    "sessions": {
+      "$id": {
+        "$deck": {
+          "state": {
+            ".read": "auth != null && root.child('teachers/' + $id + '/decks/' + $deck).val() === true",
+            ".write": "auth != null && root.child('teachers/' + $id + '/decks/' + $deck).val() === true && root.child('teachers/' + $id + '/pin').exists() && root.child('staff/' + $id + '/' + auth.uid).val() + '' === root.child('teachers/' + $id + '/pin').val() + ''"
+          },
+          "viewers": {
+            ".read": "auth != null && root.child('teachers/' + $id + '/decks/' + $deck).val() === true && root.child('teachers/' + $id + '/pin').exists() && root.child('staff/' + $id + '/' + auth.uid).val() + '' === root.child('teachers/' + $id + '/pin').val() + ''",
+            "$vid": {
+              ".write": "auth != null && auth.uid === $vid && root.child('teachers/' + $id + '/decks/' + $deck).val() === true",
+              ".validate": "!newData.exists() || newData.isNumber()"
+            }
+          },
+          "answers": {
+            ".read": "auth != null && root.child('teachers/' + $id + '/decks/' + $deck).val() === true && root.child('teachers/' + $id + '/pin').exists() && root.child('staff/' + $id + '/' + auth.uid).val() + '' === root.child('teachers/' + $id + '/pin').val() + ''",
+            ".write": "auth != null && root.child('teachers/' + $id + '/decks/' + $deck).val() === true && root.child('teachers/' + $id + '/pin').exists() && root.child('staff/' + $id + '/' + auth.uid).val() + '' === root.child('teachers/' + $id + '/pin').val() + ''",
+            "$slide": {
+              "$vid": {
+                "$key": {
+                  ".write": "auth != null && auth.uid === $vid && root.child('teachers/' + $id + '/decks/' + $deck).val() === true && !data.exists()",
+                  ".validate": "newData.isBoolean() || newData.hasChildren()"
+                }
+              }
+            }
+          },
+          "ideas": {
+            ".read": "auth != null && root.child('teachers/' + $id + '/decks/' + $deck).val() === true && root.child('teachers/' + $id + '/pin').exists() && root.child('staff/' + $id + '/' + auth.uid).val() + '' === root.child('teachers/' + $id + '/pin').val() + ''",
+            ".write": "auth != null && root.child('teachers/' + $id + '/decks/' + $deck).val() === true && root.child('teachers/' + $id + '/pin').exists() && root.child('staff/' + $id + '/' + auth.uid).val() + '' === root.child('teachers/' + $id + '/pin').val() + ''",
+            "$slide": {
+              "$key": {
+                ".write": "auth != null && root.child('teachers/' + $id + '/decks/' + $deck).val() === true && !data.exists()",
+                ".validate": "newData.child('t').isString() && newData.child('t').val().length <= 80"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
