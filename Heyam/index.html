@@ -1990,7 +1990,9 @@ const T = {
               setTimeout(()=>toast(sc[0]===sc[1]?'🤝 تعادل! أحسنتنّ جميعًا':`🏆 فاز الفريق ${sc[0]>sc[1]?1:2}!`,3500),600); } }
           else { lock=true; x.classList.add('bad'); y.classList.add('bad'); Sound.wrong();
             tm=setTimeout(()=>{ x.classList.remove('on','bad'); y.classList.remove('on','bad'); turn=1-turn; paint(); lock=false; },3000); }
-        }); };
+        });
+        const cs=$$('.mcard',grid); lock=true; cs.forEach(c=>c.classList.add('on'));
+        tm=setTimeout(()=>{ cs.forEach(c=>c.classList.remove('on')); lock=false; },2000); };
       $('.mg-rst',el).onclick=deal; deal();
       ctx.onLeave.push(()=>clearTimeout(tm));
     }
