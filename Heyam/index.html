@@ -1979,7 +1979,7 @@ const T = {
       const paint=()=>teams.forEach((x,k)=>{ x.classList.toggle('turn',k===turn); $('b',x).textContent=sc[k]; });
       const deal=()=>{ clearTimeout(tm); open=[]; lock=false; turn=0; sc=[0,0]; found=0; paint();
         const deck=shuffle([...s.pairs.keys(),...s.pairs.keys()]);
-        grid.innerHTML=deck.map(k=>`<div class="mcard" data-k="${k}"><div class="in"><div class="f">؟</div><div class="b"><div class="em">${s.pairs[k].i}</div><div class="lb">${s.pairs[k].t}</div></div></div></div>`).join('');
+        grid.innerHTML=deck.map((k,n)=>`<div class="mcard" data-k="${k}"><div class="in"><div class="f">${n+1}</div><div class="b"><div class="em">${s.pairs[k].i}</div><div class="lb">${s.pairs[k].t}</div></div></div></div>`).join('');
         $$('.mcard',grid).forEach(c=>c.onclick=()=>{
           if(lock||c.classList.contains('on')||c.classList.contains('ok')) return;
           c.classList.add('on'); Sound.pop(); open.push(c); if(open.length<2) return;
@@ -1989,7 +1989,7 @@ const T = {
             if(found===s.pairs.length){ celebrate(); clap();
               setTimeout(()=>toast(sc[0]===sc[1]?'🤝 تعادل! أحسنتنّ جميعًا':`🏆 فاز الفريق ${sc[0]>sc[1]?1:2}!`,3500),600); } }
           else { lock=true; x.classList.add('bad'); y.classList.add('bad'); Sound.wrong();
-            tm=setTimeout(()=>{ x.classList.remove('on','bad'); y.classList.remove('on','bad'); turn=1-turn; paint(); lock=false; },1100); }
+            tm=setTimeout(()=>{ x.classList.remove('on','bad'); y.classList.remove('on','bad'); turn=1-turn; paint(); lock=false; },3000); }
         }); };
       $('.mg-rst',el).onclick=deal; deal();
       ctx.onLeave.push(()=>clearTimeout(tm));
