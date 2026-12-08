@@ -568,7 +568,7 @@ body.idle #hint{opacity:0}
 .mnode .peek-q{font-size:22px;color:var(--muted);font-weight:700}
 .mnode .peek-a{font-size:24px;line-height:1.5;font-weight:700;color:var(--muted);margin-top:6px}
 .picker{position:absolute;left:0;bottom:0;display:flex;align-items:center;gap:16px}
-.picker .pn{font-size:56px;font-weight:900;color:var(--p);background:#fff;border-radius:24px;min-width:120px;text-align:center;padding:4px 18px;box-shadow:var(--shadow)}
+.picker .pn{white-space:nowrap;font-size:56px;font-weight:900;color:var(--p);background:#fff;border-radius:24px;min-width:120px;text-align:center;padding:4px 18px;box-shadow:var(--shadow)}
 
 /* --- تذكرة الخروج --- */
 .exit{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
@@ -719,6 +719,21 @@ html,body{background:#03050F}
 .aq-grid .flip .b{gap:14px;padding:28px}
 .aq-app{font-size:58px;font-weight:900;line-height:1.2}
 .aq-d{font-size:28px;font-weight:700;line-height:1.5;opacity:.95}
+.rv-q{font-size:34px;font-weight:800;line-height:1.6;background:#fff;color:#1E1B4B;border-radius:26px;padding:22px 30px;box-shadow:var(--shadow);border-right:12px solid var(--p)}
+.rv-list{display:flex;flex-direction:column;gap:22px;margin-top:24px}
+.rv-ex{background:#fff;color:#1E1B4B;border-radius:26px;padding:22px 30px;box-shadow:var(--shadow);display:flex;gap:22px;align-items:flex-start}
+.rv-n{flex:none;width:64px;height:64px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;font-size:34px;font-weight:900}
+.rv-t{font-size:33px;font-weight:800;line-height:1.6}
+.rv-ex .peek-q{font-size:23px;color:var(--muted);font-weight:700;margin-top:6px}
+.rv-ex .peek-a{font-size:32px;font-weight:900;color:#BE123C;margin-top:8px;background:#FFE4E6;border-radius:16px;padding:8px 20px;display:none;width:fit-content}
+.rv-ex.open .peek-a{display:block}
+.bd-wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;height:100%;align-items:center}
+.bd-card{background:#fff;color:#1E1B4B;border-radius:30px;padding:34px 40px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:22px}
+.bd-lbl{font-size:28px;font-weight:900;color:var(--p)}
+.bd-q{font-size:40px;font-weight:900;line-height:1.55}
+.bd-steps{display:flex;flex-direction:column;gap:18px}
+.bd-step{display:flex;align-items:center;gap:18px;background:#fff;color:#1E1B4B;border-radius:22px;padding:18px 24px;box-shadow:var(--shadow);font-size:29px;font-weight:800}
+.bd-step b{flex:none;width:52px;height:52px;border-radius:50%;background:var(--mint);color:#fff;display:grid;place-items:center;font-size:28px}
 #sheetModal{position:fixed;inset:0;z-index:9000;background:rgba(15,10,40,.82);display:none;align-items:center;justify-content:center;padding:2vh 2vw;cursor:zoom-out}
 #sheetModal.show{display:flex;animation:inFade .35s ease both}
 #sheetModal img{max-width:96vw;max-height:96vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);background:#fff;cursor:default}
@@ -811,7 +826,9 @@ const LESSON = {
   school:   '',
   subject:  'التفكير الناقد',
   grade:    'الصف الأول الثانوي',
-  students: 30,                       // عدد الطالبات (يُستخدم في الاختيار العشوائي)
+  students: 30,                       // عدد الطالبات (يُستخدم في الاختيار العشوائي إذا كانت قائمة الأسماء فارغة)
+  /* أسماء الطالبات للاختيار العشوائي — اكتبي كل اسم بين علامتي '' وافصلي بينها بفاصلة. إذا تُركت فارغة تظهر أرقام */
+  names: [],
   welcomeVoice: 'مرحبًا يا طالبات! أنا الحاسب. أنا لا أفكر مثلكن، بل أتّبع قواعد المنطق التي صنعها الإنسان. هل تساعدنني اليوم على فهم كيف يجعلني المنطق ذكيًا؟'
 };
 
@@ -839,6 +856,16 @@ const ROBOT_STAGES = [
 ];
 
 const SLIDES = [
+
+  /* مراجعة الدرس السابق */
+  { type:'review', anim:'zoom', stage:'مراجعة الدرس السابق', strategy:'🔁 المغالطات المنطقية',
+    title:'لنتذكّر معًا: <span class="hl">المغالطات المنطقية</span> 🧐',
+    question:'حلّلي الأمثلة الآتية، وحدّدي نوع المغالطة المنطقية في كل مثال إن وُجدت، مع توضيح الأمثلة الخالية من المغالطات:',
+    items:[
+      {t:'«هل توقفتِ عن العنف مع زميلاتكِ؟»', a:'مغالطة السؤال المشحون'},
+      {t:'«نظرية العالِم (س) مجرد كلام فارغ، لا أتوقع أن نجد علمًا نافعًا لدى شخص أنهى حياته في مصحّة عقلية»', a:'مغالطة الشخصنة'}
+    ],
+    notes:'اقرئي كل مثال، ودعي الطالبات يحدّدن نوع المغالطة ويعلّلن، ثم اضغطي المثال لإظهار الإجابة.<br>1) <b>السؤال المشحون:</b> السؤال يفترض مسبقًا أن الشخص كان عنيفًا؛ فأي إجابة بنعم أو لا تُدينه.<br>2) <b>الشخصنة:</b> الهجوم على شخص العالِم وظروفه بدل مناقشة نظريته وأدلتها.' },
 
   /* 3) التمهيد: خوارزمية كوب الشاي */
   { type:'brainstorm', anim:'zoom', stage:'التمهيد', strategy:'🌪️ العصف الذهني',
@@ -874,6 +901,15 @@ const SLIDES = [
       {i:'🗣️', t:'الإنسان يفهم اللغة', a:'الآلة تعالج اللغة الطبيعية'}
     ],
     notes:'اطلبي من الطالبات تخمين الكلمة قبل كشف كل فراغ (من إضاءة ص 211). ثم اكشفي البطاقات للإجابة عن سؤال «أفهم وأحلّل 1»: استنتجي وجه الشبه بين الذكاء الاصطناعي وعمل العقل البشري.' },
+
+  /* لوحة نقاش — منصة مدرستي */
+  { type:'board', anim:'zoom', stage:'الشرح (أنا أفعل)', strategy:'💬 لوحة نقاش',
+    title:'لوحة <span class="hl">نقاش</span> 💬',
+    question:'من خلال تعريف الذكاء الاصطناعي: اذكري تطبيقًا ذكيًا تستخدمينه في حياتكِ اليومية، وكيف يحاكي الذكاء البشري؟',
+    link:'https://schools.madrasati.sa',
+    steps:['ادخلي إلى منصة مدرستي 💻','افتحي «لوحة النقاش» في الدرس 📋','اكتبي إجابتكِ وعلّقي على إجابة زميلة 💬'],
+    seconds:120,
+    notes:'اعرضي لوحة النقاش في منصة مدرستي وناقشي إجابات الطالبات. (يمكن تعديل سؤال النقاش من هنا).' },
 
   /* 5) أقرأ (1): الدماغ آلة طرية */
   { type:'read', anim:'slide', stage:'الشرح (أنا أفعل)', strategy:'📝 استراتيجية كورنيل',
@@ -1071,7 +1107,7 @@ const SLIDES = [
     explain:'الذكاء الاصطناعي أداة تساعدنا على التعلّم، والأمانة العلمية تقتضي أن يكون العمل عملنا.' },
 
   /* 22) المبتكر السعودي: خوارزمية الهبوط الآمن */
-  { type:'drone', anim:'zoom', stage:'الشرح (أنا أفعل)', strategy:'🇸🇦 قدوة وطنية',
+  { type:'drone', anim:'zoom', hidden:true,   /* مخفية — احذفي hidden:true لإظهارها */ stage:'الشرح (أنا أفعل)', strategy:'🇸🇦 قدوة وطنية',
     title:'مبتكر سعودي يبتكر <span class="hl">خوارزمية للهبوط الآمن</span> للدرونز 🚁',
     def:'🇸🇦 الطالب <b>مؤيد نزار خياط</b> ابتكر شيفرة برمجية تتضمّن <b>خوارزمية</b> تُبرمَج لاتخاذ القرار تلقائيًا للطائرة في حالة تعطّل المحركات، خلال <b>جزء من الثانية</b>.',
     parts:[
@@ -1095,7 +1131,7 @@ const SLIDES = [
     notes:'اسألي سؤال المحرك أولًا ودعيهن يقترحن «خوارزمية» بصيغة: إذا.. فإن.. ثم اضغطي النقاط المرقّمة، واكشفي بطاقات اليمين. اعرضي فيديو لقاء المبتكر في قناة الإخبارية (رمز QR ص 219). اسألي: «ما المجال الذي ترين نفسكِ فيه مبدعة ومبتكرة؟».' },
 
   /* 23) سؤال عن الخوارزمية */
-  { type:'mcq', anim:'zoom', stage:'التقييم الفوري', strategy:'✅ اختاري الإجابة الصحيحة',
+  { type:'mcq', anim:'zoom', hidden:true,   /* مخفية — احذفي hidden:true لإظهارها */ stage:'التقويم التكويني', strategy:'✅ اختاري الإجابة الصحيحة',
     title:'تحقّق سريع 🚁',
     q:'ماذا تفعل خوارزمية المبتكر مؤيد خياط عند تعطّل محركات الطائرة؟',
     options:[ {i:'⛔',t:'تطفئ الطائرة فورًا'}, {i:'📩',t:'ترسل رسالة للمستخدم وتنتظر'}, {i:'🧠',t:'تقرّر تلقائيًا: إكمال الطيران بمحركات أقل أو الهبوط لولبيًا'}, {i:'🪂',t:'تفتح مظلة هبوط'} ],
@@ -1189,10 +1225,10 @@ const SLIDES = [
     scenario:'🏢 <b>موقف:</b> شركة تريد أن يحكم روبوت ذكاء اصطناعي في <b>قبول طلبات التوظيف</b> بدل لجنة بشرية، وتقول في إعلانها: «الروبوت موضوعي.. <b>ولا يخطئ أبدًا</b>».',
     seconds:180,
     questions:[
-      { level:'🔍 حلّلي', c:'#0EA5E9', q:'ما المقدمة التي بنت عليها الشركة حكمها؟ وهل النتيجة «لا يخطئ أبدًا» تلزم عنها منطقيًا؟',
-        a:'المقدمة: الذكاء الاصطناعي موضوعي ودقيق. لكن موضوعيته <b>مشروطة بدقة البيانات</b>؛ فالنتيجة لا تلزم دائمًا.' },
-      { level:'⚖️ قيّمي', c:'#7C5CFF', q:'بأسئلة المفكّر الناقد: هل إعلان الشركة مصدر موثوق؟',
-        a:'هدفه <b>تجاري</b>، وفيه تعميم مطلق؛ نحتاج إلى مصادر متخصصة وآراء أخرى قبل تصديقه.' },
+      { level:'🔍 حلّلي', c:'#0EA5E9', q:'هل تُعدّ موضوعية الروبوت مبررًا كافيًا للقول بأنه لا يخطئ أبدًا؟ وضّحي إجابتكِ منطقيًا.',
+        a:'لا؛ فموضوعيته <b>مشروطة بدقة البيانات وطبيعتها</b>؛ فإذا كانت البيانات أو القواعد خاطئة أو منحازة كانت النتيجة خاطئة، فالنتيجة «لا يخطئ أبدًا» لا تلزم منطقيًا عن المقدمة.' },
+      { level:'⚖️ قيّمي', c:'#7C5CFF', q:'إلى أي مدى يمكن اعتبار الذكاء الاصطناعي مصدرًا موثوقًا لاتخاذ القرارات؟ برّري إجابتكِ في ضوء معايير التفكير الناقد.',
+        a:'مصدر <b>مساعد</b> لا نهائي: نفحص نوع المصدر وهدفه، ودقة بياناته واتساقها، ونقارنه بآراء أخرى، ويبقى <b>القرار النهائي للإنسان</b>.' },
       { level:'💡 ابتكري', c:'#EC4899', q:'اقترحي ضابطًا أخلاقيًا يجعل القرار عادلًا.',
         a:'يفرز الروبوت الطلبات أوليًا، ويبقى <b>القرار النهائي للجنة بشرية</b>، مع مراجعة البيانات دوريًا وإعلان المعايير.' }
     ],
@@ -1205,7 +1241,6 @@ const SLIDES = [
     nodes:[
       {t:'🤖 التعريف', c:'#7C3AED', a:'علم من علوم الحاسب يبتكر حواسيب ذكية تحاكي الذكاء البشري بعلاقاتها المنطقية والحسابية.'},
       {t:'🧪 تورنغ وسيرل', c:'#EC4899', a:'تورنغ: الآلة تمتلك نوعًا من الذكاء. سيرل (الغرفة الصينية): تنفّذ تعليمات دون فهم.'},
-      {t:'🔣 الأسس المنطقية', c:'#0EA5E9', a:'اللغة المنطقية الرمزية + آليات الاستدلال + تمثيل المعرفة.'},
       {t:'🌍 التطبيقات', c:'#10B981', a:'توكلنا وصحتي، تباعد، رصد المخالفات، الحج والعمرة.'},
       {t:'⭐ الأهمية', c:'#F59E0B', a:'حفظ الخبرات، اللغة الإنسانية، الطب، الموضوعية، تجنّب الأخطار.'},
       {t:'⚖️ الضوابط', c:'#F43F5E', a:'نوظّفه للارتقاء بالحياة لا للدمار، والإنسان هو المسؤول عن القرار.'},
@@ -1244,7 +1279,7 @@ const SLIDES = [
     verse:'﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾',
     motto:'المنطق لغة الآلة الذكية..<br>وعقلكِ هو من يصنعها لخدمة وطنكِ!',
     thanks:'شكرًا لكنّ يا مبدعات 💜' }
-];
+].filter(s=>!s.hidden);   /* الشرائح التي فيها hidden:true لا تظهر في العرض (محفوظة لفصول أخرى) */
 
 
 /* ==========================================================================
@@ -1257,6 +1292,7 @@ const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* إرسال إجابات الطالبات إلى عرض المعلمة (يُفعَّل من sync.js) */
 const report = (kind, data) => { try { window.SYNC_REPORT && window.SYNC_REPORT(kind, data); } catch(e){} };
+const pickBag = [];
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]} return a; };
 const mmss = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 const pastel = ['#EDE9FE','#FCE7F3','#E0F2FE','#D1FAE5','#FEF3C7','#FFE4E6'];
@@ -1633,6 +1669,19 @@ const T = {
   },
 
   /* ---------- نص قرائي (أقرأ) + إضاءة + أسئلة أفهم وأحلّل ---------- */
+  review:{
+    html:s=>`${head(s)}<div class="s-body"><div class="rv-q st">${s.question}</div>
+      <div class="rv-list">${s.items.map((x,i)=>`<div class="rv-ex peek st"><div class="rv-n">${i+1}</div><div><div class="rv-t">${x.t}</div><div class="peek-q">👆 اضغطي لإظهار الإجابة</div><div class="peek-a">✅ ${x.a}</div></div></div>`).join('')}</div></div>`
+  },
+  board:{
+    html:s=>`${head(s)}<div class="s-body"><div class="bd-wrap">
+      <div class="bd-card st"><div class="bd-lbl">💬 سؤال النقاش</div><div class="bd-q">${s.question}</div>
+        ${s.link?`<div><a class="btn mint" href="${s.link}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">🌐 فتح منصة مدرستي</a></div>`:''}</div>
+      <div class="bd-steps">${s.steps.map((x,i)=>`<div class="bd-step st"><b>${i+1}</b>${x}</div>`).join('')}
+        ${s.seconds?`<div class="st" style="align-self:center">${timerHTML(s.seconds,'⏳ وقت المشاركة',true)}</div>`:''}</div>
+    </div></div>`,
+    init:(el,s,ctx)=>{ const t=$('.timer',el); if(t) mountTimer(t, ctx); }
+  },
   appq:{
     html:s=>`${head(s)}<div class="s-body"><div class="aq-grid" style="--cols:${s.cols||3}">${s.cards.map(c=>`<div class="flip st${c.tall?' tall':''}" style="--c:${c.c}" tabindex="0"><div class="in">
       <div class="f"><div class="ic">${c.i}</div><span class="aq-tag">${c.t}</span><div class="aq-q">${c.q}</div><small>👆 اضغطي لمعرفة الإجابة</small></div>
@@ -2038,8 +2087,12 @@ const T = {
         <div class="picker st"><button class="btn amber pick">🎲 اختيار عشوائي</button><span class="pn">--</span></div>
       </div></div>`; },
     init:el=>{ $('.pick',el).onclick=()=>{ const pn=$('.pn',el); let k=0;
-      const iv=setInterval(()=>{ pn.textContent=1+Math.random()*LESSON.students|0; Sound.tick();
-        if(++k>18){ clearInterval(iv); Sound.success(); pn.style.animation='none'; pn.offsetWidth; pn.style.animation='pop .5s both'; } },80); }; }
+      const names=(LESSON.names||[]).filter(Boolean), pool=names.length?names:null;
+      const rnd=()=> pool ? pool[Math.random()*pool.length|0] : 1+Math.random()*LESSON.students|0;
+      /* بالأسماء: لا تتكرر الطالبة حتى يُختار الجميع */
+      const final=()=>{ if(!pool) return rnd(); if(!pickBag.length) pickBag.push(...shuffle(pool)); return pickBag.pop(); };
+      const iv=setInterval(()=>{ pn.textContent=rnd(); Sound.tick();
+        if(++k>18){ clearInterval(iv); pn.textContent=final(); Sound.success(); pn.style.animation='none'; pn.offsetWidth; pn.style.animation='pop .5s both'; } },80); }; }
   },
 
   /* ---------- تذكرة الخروج ---------- */
