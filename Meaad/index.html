@@ -681,6 +681,9 @@ html,body{background:#03050F}
 .sheet-cta .sc-steps{font-size:26px;font-weight:700;color:var(--muted);line-height:1.6}
 .sheet-cta .btn{font-size:32px}
 .sheet-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;height:100%;align-items:center}
+.sheet-grid.wide{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:18px;align-items:stretch}
+.sheet-grid.wide .sheet-cta{flex-direction:row;justify-content:space-between;padding:12px 26px;gap:24px}
+.sheet-grid.wide .sheet-thumb{max-height:none;min-height:0}
 .sheet-thumb{height:100%;max-height:760px;display:flex;justify-content:center;align-items:center;cursor:zoom-in}
 .sheet-thumb img{max-height:100%;max-width:100%;border-radius:20px;box-shadow:var(--shadow);background:#fff}
 .pp-wrap{display:flex;flex-direction:column;gap:18px;height:100%}
@@ -1257,6 +1260,14 @@ const SLIDES = [
     explain:'التعلّم والاستدلال وتحليل البيانات قدرات <b>منطقية وحسابية</b> تحاكيها الآلة، أما <b>الشعور بالألم</b> فإحساس خاص بالكائن الحي.',
     notes:'وضّحي طريقة حل «الارتباط والاختلاف»: ابحثي عن الرابط المشترك بين ثلاث كلمات (قدرات يحاكيها الذكاء الاصطناعي)، والكلمة التي لا يجمعها هذا الرابط هي المختلفة.' },
 
+  /* نشاط التقويم الختامي — التعليم المتمايز (بطاقات الاختيار) */
+  { type:'sheet', anim:'zoom', wide:true, stage:'التقويم الختامي', strategy:'🎴 التعليم المتمايز: بطاقات الاختيار',
+    meta:['👥 نشاط جماعي','⏱️ الزمن: 4 دقائق','🎯 الهدف: تقويم ختامي'],
+    title:'اختاري <span class="hl">مساركِ</span> 🎯',
+    task:'✍️ اختاري نشاطًا واحدًا من المسارات الثلاثة بما يناسبكِ، ثم نفّذي المطلوب',
+    sheet:'final.jpg',
+    notes:'وزّعي ورقة «التعليم المتمايز». تختار كل مجموعة مسارًا: (1) بصري: تصنيف الصور وفق مجالات الذكاء الاصطناعي، (2) قرائي كتابي: تحليل مجال وكيف استفاد منه الإنسان، (3) تطبيقي إبداعي: اقتراح تطبيق يحل مشكلة في المدرسة. ثم يجيب الجميع عن التقويم المشترك: «ما أهمية المنطق في عمل الذكاء الاصطناعي؟».<br>إجابات المسار البصري: لعب الشطرنج، القيادة الذاتية، التعرّف على الوجوه، التشخيص الطبي.' },
+
   /* 32) أتأمل وأقوّم مكتسباتي */
   { type:'exit', anim:'fade', stage:'التقويم الختامي', strategy:'🎫 أتأمل وأقوّم مكتسباتي',
     title:'تذكرة الخروج 🎫 (3 – 2 – 1)',
@@ -1701,7 +1712,7 @@ const T = {
       c.onclick=f; c.onkeydown=e=>{ if(e.key==='Enter') f(); }; })
   },
   sheet:{
-    html:s=>`${head(s)}<div class="s-body"><div class="sheet-grid">
+    html:s=>`${head(s)}<div class="s-body"><div class="sheet-grid${s.wide?' wide':''}">
       <div class="sheet-cta st"><div class="sc-t">${s.task||'✍️ حلّي النشاط'}</div>${s.sheetSteps?`<div class="sc-steps">${s.sheetSteps}</div>`:''}<button class="btn sheet-open" onclick="openSheet('${s.sheet}')">📄 ورقة النشاط</button></div>
       <div class="sheet-thumb st" onclick="openSheet('${s.sheet}')"><img src="${s.sheet}" alt="ورقة النشاط"></div>
     </div></div>`
