@@ -740,6 +740,13 @@ html,body{background:#03050F}
 .wl-p{flex:1;background:rgba(124,92,255,.14);border:2px solid rgba(167,139,250,.55);border-radius:22px;padding:14px 24px}
 .wl-p small{display:block;font-size:26px;color:var(--on-muted);font-weight:700}
 .wl-p b{font-size:38px;color:#fff;font-family:var(--font-head)}
+.wl-mid.one{grid-template-columns:1fr;justify-items:center;text-align:center}
+.wl-mid.one .wl-txt{max-width:1450px}
+.wl-mid.one .wl-txt h1{font-size:88px}
+.wl-mid.one .wl-txt p{font-size:42px}
+.wl-mid.one .wl-ppl{justify-content:center;max-width:1100px;margin-inline:auto}
+.an{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;height:100%}
+.an-img img{display:block;height:720px;width:auto;max-width:100%;border-radius:32px;box-shadow:0 0 0 4px rgba(34,211,238,.45),0 30px 80px rgba(2,6,23,.65)}
 .wl-img img{width:100%;display:block;border-radius:28px;box-shadow:0 0 0 3px rgba(34,211,238,.45),0 24px 60px rgba(2,6,23,.6)}
 /* مراجعة الدرس السابق */
 .rv-q{font-size:34px;font-weight:800;line-height:1.6;background:#fff;color:#1E1B4B;border-radius:26px;padding:20px 30px;box-shadow:var(--shadow);border-right:12px solid var(--p)}
@@ -843,6 +850,11 @@ html,body{background:#03050F}
 .grp .gteam{display:inline-block;background:rgba(0,0,0,.25);border-radius:999px;padding:3px 14px;font-size:22px;font-weight:800;margin-bottom:6px}
 .etable .cell.peek{cursor:pointer}
 .etable .cell.peek .peek-q{font-size:24px;font-weight:700;opacity:.7}
+/* شعارا «اعتزاز» و«يامال العز» في كل شريحة (الزاوية العلوية اليسرى) */
+#brand{position:absolute;top:24px;left:26px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;
+  padding:10px 8px;border-radius:18px;background:rgba(11,16,48,.45);box-shadow:0 0 0 1px rgba(167,139,250,.25)}
+#brand img{height:70px;width:auto;display:block;filter:drop-shadow(0 0 8px rgba(255,255,255,.15))}
+#brand.hide{display:none}
 .introv{position:absolute;top:30px;bottom:120px;left:50%;transform:translateX(-50%);aspect-ratio:16/9;border-radius:26px;overflow:hidden;background:#000;box-shadow:0 0 0 3px rgba(103,232,249,.45),0 20px 60px rgba(2,6,23,.6)}
 .introv video{display:block;width:100%;height:100%;object-fit:contain;cursor:pointer}
 .introv .iplay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:rgba(5,7,22,.55);backdrop-filter:blur(4px);transition:opacity .35s}
@@ -861,6 +873,7 @@ html,body{background:#03050F}
 <div id="stage">
   <div id="progress"></div>
   <div id="slides"></div>
+  <div id="brand" aria-hidden="true"><img src="logo-eatizaz-white.png" alt=""><img src="duaa-white.png" alt=""></div>
 </div>
 
 <!-- شريط التحكم أسفل الشاشة -->
@@ -874,7 +887,6 @@ html,body{background:#03050F}
   <button id="btnFull" title="ملء الشاشة (F)">⛶</button>
   <button id="btnNotes" title="ملاحظات المعلمة (N)">📝</button>
 </nav>
-<div id="hint"><bdi><b>Space</b> = التالي</bdi> &nbsp;|&nbsp; <bdi><b dir="ltr">← →</b> للتنقل</bdi> &nbsp;|&nbsp; <bdi><b>ت</b> = تصفيق</bdi> &nbsp;|&nbsp; <bdi><b>ق</b> = قرعة</bdi> &nbsp;|&nbsp; <bdi><b>ن</b> = النقاط</bdi> &nbsp;|&nbsp; <bdi><b>F</b> = ملء الشاشة</bdi></div>
 <aside id="notes"></aside>
 <canvas id="fx"></canvas>
 <div id="clapLayer"></div>
@@ -967,14 +979,18 @@ const SLIDES = [
 
   /* أ) الترحيب + النشيد الوطني + شعارا «اعتزاز» و«يامال العز» */
   { type:'welcome', anim:'fade',
-    logos:['logo-eatizaz-white.png','duaa-white.png'], image:'logo.png', anthem:'national.m4a',
+    logos:['logo-eatizaz-white.png','duaa-white.png'],
     title:'أهلًا بكنّ في رحاب الفكر والإبداع',
     lines:[
       'حيث تلتقي عقولنا بآفاق التقنية، ونبحر معًا في عالم الذكاء الاصطناعي بمنظور التفكير الناقد.',
       'بحضوركنّ يزدان اللقاء، وبمشاركتكنّ يكتمل الأثر.'
     ],
     people:[ {r:'معلمة التفكير الناقد', n:'أ. نجلا الرشيدي'}, {r:'مديرة المدرسة', n:'أ. منال الغامدي'} ],
-    notes:'اضغطي «🇸🇦 النشيد الوطني» لتشغيل النشيد (ويتوقف تلقائيًا عند الانتقال للشريحة التالية).' },
+    notes:'رحّبي بالطالبات، ثم انتقلي للشريحة التالية للنشيد الوطني.' },
+
+  /* أ-2) النشيد الوطني + صورة «يامال العز» */
+  { type:'anthem', anim:'fade', image:'logo.png', anthem:'national.m4a',
+    notes:'يبدأ النشيد تلقائيًا عند فتح الشريحة (إن منعه المتصفح اضغطي الزر). الزر يوقف النشيد ويعيد تشغيله، ويتوقف تلقائيًا عند الانتقال لشريحة أخرى.' },
 
   /* ب) مراجعة الدرس السابق */
   { type:'review', anim:'zoom', stage:'مراجعة الدرس السابق', strategy:'🔁 أتذكّر',
@@ -1655,17 +1671,24 @@ const T = {
   /* ---------- الترحيب: الشعارات + النشيد الوطني ---------- */
   welcome:{
     html:s=>`<div class="wl">
-      <div class="wl-top st"><img src="${s.logos[0]}" alt="اعتزاز — وزارة التعليم"><button class="btn wl-anthem">🇸🇦 النشيد الوطني ▶</button><img src="${s.logos[1]}" alt="يامال العز"></div>
-      <div class="wl-mid">
+      <div class="wl-top st"><img src="${s.logos[0]}" alt="اعتزاز — وزارة التعليم"><img src="${s.logos[1]}" alt="يامال العز"></div>
+      <div class="wl-mid one">
         <div class="wl-txt st"><h1>${s.title}</h1>${s.lines.map(l=>`<p>${l}</p>`).join('')}
           <div class="wl-ppl">${s.people.map(p=>`<div class="wl-p"><small>${p.r}</small><b>${p.n}</b></div>`).join('')}</div></div>
-        <div class="wl-img st"><img src="${s.image}" alt="يامال العز نردّدها.. وجنودنا تجسّدها"></div>
-      </div></div>`,
+      </div></div>`
+  },
+
+  /* ---------- النشيد الوطني: صورة «يامال العز» كبيرة + تشغيل تلقائي عند فتح الشريحة ---------- */
+  anthem:{
+    html:s=>`<div class="an"><div class="an-img st"><img src="${s.image}" alt="يامال العز نردّدها.. وجنودنا تجسّدها"></div>
+      <button class="btn wl-anthem st">🇸🇦 النشيد الوطني ▶</button></div>`,
     init:(el,s,ctx)=>{
       const au=new Audio(s.anthem); au.preload='auto'; const b=$('.wl-anthem',el);
       const set=on=>{ b.textContent=on?'⏸ إيقاف النشيد':'🇸🇦 النشيد الوطني ▶'; b.classList.toggle('on',on); };
-      b.onclick=()=>{ if(au.paused){ au.play().then(()=>set(true)).catch(()=>toast('تعذّر تشغيل النشيد')); } else { au.pause(); set(false); } };
+      const play=()=>au.play().then(()=>set(true)).catch(()=>{ set(false); toast('🔊 اضغطي زر النشيد لتشغيله',3000); });
+      b.onclick=()=>{ if(au.paused) play(); else { au.pause(); set(false); } };
       au.onended=()=>{ au.currentTime=0; set(false); };
+      ctx.onEnter.push(()=>{ au.currentTime=0; play(); });
       ctx.onLeave.push(()=>{ au.pause(); au.currentTime=0; set(false); });
     }
   },
@@ -2373,6 +2396,7 @@ const Deck = {
     if(document.activeElement && document.activeElement!==document.body) document.activeElement.blur();
     nu.classList.remove('leaving'); nu.classList.add('active', 'enter-'+nu.dataset.anim, fwd?'fwd':'back');
     this.cur=n;
+    $('#brand').classList.toggle('hide', ['welcome','anthem'].includes(SLIDES[n].type));   // الترحيب فيه الشعاران بحجم كبير
     this.ctx[n].onEnter.forEach(f=>f());   // ما يبدأ عند دخول الشريحة (مثل كشف بطاقات لعبة التطابق)
     const au=this.ctx[n].audio;
     if(au){ au.currentTime=0; au.play().catch(()=>{   // المتصفح يمنع التشغيل قبل أول تفاعل
