@@ -905,6 +905,53 @@ html,body{background:#03050F}
 #vidModal .vbox{position:relative;width:min(1100px,90vw);border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);background:#000}
 #vidModal video{display:block;width:100%;max-height:80vh}
 #vidModal .vclose{position:absolute;top:12px;left:12px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.9);font-size:22px;font-weight:800;cursor:pointer}
+
+/* --- 💬 استراتيجية شات جي بي تي (تقويم ختامي للمجموعات) --- */
+.gpt{flex:1;min-height:0;display:grid;grid-template-columns:420px 600px 420px;justify-content:center;align-items:center;gap:60px;margin-top:-6px}
+.gpt-side h3{font-family:var(--font-head);color:var(--on);font-size:40px;font-weight:900;margin:0 0 6px;line-height:1.3}
+.gpt-side p{color:var(--on-muted);font-size:24px;margin:0 0 22px;line-height:1.6}
+.gpt-tabs{display:flex;flex-direction:column;gap:14px}
+.gpt-tab{display:flex;align-items:center;gap:14px;font:800 27px var(--font);color:var(--ink);background:#fff;border:4px solid transparent;border-radius:22px;padding:12px 18px;cursor:pointer;text-align:right;transition:all .2s;opacity:.75}
+.gpt-tab .ti{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:var(--bg);flex:none}
+.gpt-tab .tk{margin-inline-start:auto;font-size:26px}
+.gpt-tab:hover{opacity:1;transform:translateX(-4px)}
+.gpt-tab.cur{opacity:1;border-color:var(--c);box-shadow:0 0 0 4px rgba(255,255,255,.25),0 10px 24px rgba(0,0,0,.35);transform:translateX(-8px)}
+.gpt-tab.done{opacity:1}
+.gpt-phone{position:relative;width:600px;height:800px;background:#1B3550;border-radius:76px;padding:15px;box-shadow:12px 14px 0 rgba(226,232,240,.18),0 30px 60px rgba(0,0,0,.45)}
+.gpt-phone::before,.gpt-phone::after{content:'';position:absolute;background:#1B3550;border-radius:4px}
+.gpt-phone::before{right:-6px;top:210px;width:8px;height:90px}
+.gpt-phone::after{left:-6px;top:170px;width:8px;height:60px;box-shadow:0 78px 0 #1B3550}
+.gpt-scr{height:100%;background:#fff;border-radius:62px;padding:10px 26px 8px;display:flex;flex-direction:column;overflow:hidden;color:#1B2B45;font-family:var(--font)}
+.gpt-notch{width:88px;height:18px;border-radius:12px;background:#1B3550;margin:0 auto 8px;flex:none}
+.gpt-top{display:flex;align-items:center;justify-content:space-between;padding:0 14px 10px;border-bottom:2px solid #E5E9F0;flex:none}
+.gpt-top b{font:800 23px var(--font);color:var(--c)}
+.gpt-top .logo{font:900 37px 'Segoe UI',Helvetica,Arial,sans-serif;color:#1B2B45;direction:ltr;letter-spacing:.5px}
+.gpt-grp{background:var(--bg);border-radius:24px;text-align:center;padding:4px 10px 6px;margin-top:12px;flex:none}
+.gpt-grp small{display:block;color:var(--c);font-size:18px;opacity:.85}
+.gpt-grp strong{display:block;color:var(--c);font:900 34px var(--font-head);line-height:1.3}
+.gpt-goal{font-size:19px;font-weight:800;color:#5B6B80;margin:8px 6px 6px;flex:none}
+.gpt-q{background:#EEF2F7;border-radius:24px;padding:12px 22px;font:900 27px var(--font-head);line-height:1.45;color:#1B2B45;min-height:104px;display:flex;align-items:center;flex:none}
+.gpt-lbl{font-size:20px;font-weight:800;color:var(--c);margin:8px 6px 6px;flex:none}
+.gpt-opts{display:flex;flex-direction:column;gap:8px;flex:none}
+.gpt-opt{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid #D8E0EA;border-radius:18px;padding:0 18px;height:54px;font:700 23px var(--font);color:#1B2B45;cursor:pointer;text-align:right;transition:all .2s}
+.gpt-opt .l{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--c);color:var(--c);display:grid;place-items:center;font-weight:900;font-size:19px;flex:none;line-height:1}
+.gpt-opt:hover{border-color:var(--c);background:var(--bg)}
+.gpt-opt.correct{background:var(--mint-l);border-color:var(--mint);animation:pop .5s both}
+.gpt-opt.correct .l{background:var(--mint);border-color:var(--mint);color:#fff}
+.gpt-opt.wrong{background:var(--rose-l);border-color:var(--rose);opacity:.6}
+.gpt-opts.solved .gpt-opt:not(.correct){opacity:.4;pointer-events:none}
+.gpt-why{background:var(--bg);border-radius:22px;padding:6px 22px 6px;margin-top:10px;flex:none}
+.gpt-why label{display:block;font-size:20px;font-weight:800;color:var(--c)}
+.gpt-why textarea{width:100%;border:0;border-bottom:2px solid var(--c);background:transparent;resize:none;font:700 21px var(--font);color:#1B2B45;height:34px;outline:none;padding:2px 0}
+.gpt-foot{text-align:center;font-size:16px;color:#5B6B80;margin-top:auto;padding-top:6px;flex:none}
+.gpt-bar{width:110px;height:8px;border-radius:6px;background:#1B3550;margin:6px auto 0;flex:none}
+.gpt-fb{min-height:96px;font-size:32px;font-weight:900;color:var(--on);line-height:1.4;margin-bottom:18px}
+.gpt-fb .good{color:#34D399}.gpt-fb .bad{color:#FDA4AF}
+.gpt-acts{display:flex;flex-direction:column;gap:14px}
+.gpt-acts .btn{width:100%}
+.gpt-nav{display:flex;gap:12px}
+.gpt-nav .btn{flex:1}
+body.sy-student .gpt-acts .star{display:none}
 </style>
 </head>
 <body>
@@ -1331,6 +1378,25 @@ const SLIDES = [
     ],
     notes:'استخدمي «اختيار عشوائي» لتلخّص طالبة كل فرع قبل كشفه.' },
 
+  /* 26-ب) التقويم الختامي: استراتيجية شات جي بي تي (سؤال لكل مجموعة) */
+  { type:'gpt', anim:'zoom', stage:'التقويم الختامي', strategy:'💬 استراتيجية شات جي بي تي',
+    heading:'استراتيجية<br>شات جي بي تي 💬',
+    lead:'اختاري مجموعتكِ، ثم اختاري الإجابة الصحيحة واكتبي سبب اختياركن.',
+    teacher:'معلمة التفكير الناقد: نجلا الرشيدي',
+    items:[
+      {team:0, c:'#6B4FA8', bg:'#EEE8FA', goal:'تعريف الذكاء الاصطناعي', q:'ما المقصود بالذكاء الاصطناعي؟',
+        options:['حفظ المعلومات فقط دون استخدامها','محاكاة بعض قدرات الذكاء البشري','تشغيل الأجهزة بالكهرباء فقط','استخدام الإنترنت في جميع المهام'], answer:1},
+      {team:1, c:'#1A7A9C', bg:'#E3F3F8', goal:'مميزات الذكاء الاصطناعي', q:'أي مما يأتي يُعد من مميزات الذكاء الاصطناعي؟',
+        options:['عدم القدرة على تحليل البيانات','الاستغناء التام عن العقل البشري','تحليل كميات كبيرة من البيانات بسرعة','الاعتماد على التخمين في جميع المهام'], answer:2},
+      {team:2, c:'#0F7A5A', bg:'#E1F4EE', goal:'مميزات الذكاء الاصطناعي', q:'كيف يتعلم نظام ذكي التمييز بين صور القطط والطيور؟',
+        options:['بالتدريب على أمثلة متعددة من الصور','بتغيير شكل الجهاز من الخارج','بحفظ اسم البرنامج فقط','بزيادة صوت الجهاز'], answer:0},
+      {team:3, c:'#A3660F', bg:'#FDF2DE', goal:'تحليل تطبيقات الذكاء الاصطناعي', q:'قدّم لكِ تطبيق شات جي بي تي إجابة عن سؤال علمي. ما التصرف الصحيح؟',
+        options:['قبول الإجابة دون مراجعة','رفض الإجابة دون قراءتها','نشر الإجابة مباشرة','التحقق من الإجابة بمصدر موثوق'], answer:3},
+      {team:4, c:'#B0336E', bg:'#FAE7EF', goal:'تحليل تطبيقات الذكاء الاصطناعي', q:'اقترح تطبيق الملاحة طريقًا بديلًا بسبب الازدحام. ما سبب ذلك؟',
+        options:['اختيار طريق عشوائي دون بيانات','تحليل حركة المرور واقتراح مسار مناسب','تغيير لون الخريطة فقط','تكرار الطريق السابق دون تحليل'], answer:1}
+    ],
+    notes:'التقويم الختامي باستراتيجية شات جي بي تي: لكل مجموعة سؤال على شاشة الجوال. اضغطي اسم المجموعة (يمين) لعرض سؤالها، وتختار المجموعة إجابتها (أو الأرقام 1–4) وتذكر السبب وتكتبه في المربع. الإجابة الصحيحة تضيف نقطة للمجموعة تلقائيًا، وزر «تعليل منطقي مميز» يضيف نقطة أخرى. الإجابات: عقول المستقبل (ب)، مهندسات الأفكار (ج)، رائدات الذكاء (أ)، صائدات الأدلة (د)، مبتكرات الخوارزميات (ب).' },
+
   /* 27) أتأمل وأقوّم مكتسباتي */
   { type:'exit', anim:'fade', stage:'التقويم الختامي', strategy:'🎫 أتأمل وأقوّم مكتسباتي',
     title:'تذكرة الخروج 🎫 (3 – 2 – 1)',
@@ -1652,13 +1718,18 @@ const T = {
       <div class="kh"><span class="kk">${c.k}</span>${c.i} ${c.t}</div>
       <div class="kin"><input type="text" placeholder="${c.ph}"><button title="أضيفي">➕</button></div>
       <div class="klist"><div class="kempty">لا شيء بعد ✍️</div></div></div>`).join('')}</div></div>`,
-    init:el=>$$('.kcol',el).forEach(col=>{
-      const inp=$('input',col), list=$('.klist',col);
-      const add=()=>{ const v=inp.value.trim(); if(!v) return; $('.kempty',list)?.remove();
-        const d=document.createElement('div'); d.className='kitem'; d.textContent=v; d.title='اضغطي للحذف'; d.onclick=()=>d.remove();
-        list.appendChild(d); list.scrollTop=list.scrollHeight; inp.value=''; Sound.pop(); };
-      $('button',col).onclick=()=>{ add(); inp.focus(); }; inp.onkeydown=e=>{ if(e.key==='Enter') add(); };
-    })
+    init:(el,s,ctx)=>{
+      const cols=$$('.kcol',el);
+      /* إضافة بطاقة لعمود (من المعلمة أو من جهاز طالبة؛ g = رقم مجموعتها فتظهر أيقونتها) */
+      const put=(i,v,g)=>{ const col=cols[i]; v=String(v||'').trim(); if(!col||!v) return; const list=$('.klist',col); $('.kempty',list)?.remove();
+        const d=document.createElement('div'); d.className='kitem'; d.textContent=(TEAMS[g]?TEAMS[g].i+' ':'')+v; d.title='اضغطي للحذف'; d.onclick=()=>d.remove();
+        list.appendChild(d); list.scrollTop=list.scrollHeight; Sound.pop(); };
+      ctx.addKwl=put;
+      cols.forEach((col,i)=>{ const inp=$('input',col);
+        const add=()=>{ const v=inp.value.trim().slice(0,80); if(!v) return; put(i,v,window.SY_TEAM); report('kwl',{c:i,t:v}); inp.value=''; };
+        $('button',col).onclick=()=>{ add(); inp.focus(); }; inp.onkeydown=e=>{ if(e.key==='Enter') add(); };
+      });
+    }
   },
 
   passport:{
@@ -2289,6 +2360,64 @@ const T = {
   },
 
   /* ---------- تذكرة الخروج ---------- */
+  /* ---------- 💬 استراتيجية شات جي بي تي: سؤال لكل مجموعة داخل شاشة جوال ---------- */
+  gpt:{
+    html:s=>`${head(s)}<div class="s-body gpt">
+      <div class="gpt-side st">
+        <h3>${s.heading||'استراتيجية شات جي بي تي 💬'}</h3>
+        <p>${s.lead||'كل مجموعة تختار إجابتها وتكتب السبب.'}</p>
+        <div class="gpt-tabs">${s.items.map((q,i)=>{ const t=TEAMS[q.team]; return `<button class="gpt-tab" data-i="${i}" style="--c:${q.c};--bg:${q.bg}"><span class="ti">${t.i}</span><span>${t.n}</span><span class="tk"></span></button>`; }).join('')}</div>
+      </div>
+      <div class="gpt-phone st"><div class="gpt-scr"></div></div>
+      <div class="gpt-side st">
+        <div class="gpt-fb"></div>
+        <div class="gpt-acts">
+          <button class="btn amber star">🌟 تعليل منطقي مميز +1</button>
+          <button class="btn soft again">🔄 إعادة سؤال المجموعة</button>
+          <div class="gpt-nav"><button class="btn soft sm prev">→ السابقة</button><button class="btn soft sm next">التالية ⬅</button></div>
+        </div>
+      </div></div>`,
+    init:(el,s,ctx)=>{
+      const L=['أ','ب','ج','د'], scr=$('.gpt-scr',el), fb=$('.gpt-fb',el), tabs=$$('.gpt-tab',el), phone=$('.gpt-phone',el);
+      const st=s.items.map(()=>({solved:false, wrong:[], why:'', sent:false, star:false}));
+      let cur=0;
+      const paintTabs=()=>tabs.forEach((b,k)=>{ b.classList.toggle('cur',k===cur); b.classList.toggle('done',st[k].solved); $('.tk',b).textContent=st[k].solved?'✅':''; });
+      const msg=()=>{ const x=st[cur], q=s.items[cur];
+        fb.innerHTML = x.solved ? `<span class="good">أحسنتِ يا ${TEAMS[q.team].n}! 👏</span>` : (x.wrong.length ? '<span class="bad">حاولن مرة أخرى 💜</span>' : ''); };
+      const show=i=>{ cur=(i+s.items.length)%s.items.length; const q=s.items[cur], x=st[cur], t=TEAMS[q.team];
+        phone.style.setProperty('--c',q.c); phone.style.setProperty('--bg',q.bg);
+        scr.innerHTML=`<div class="gpt-notch"></div>
+          <div class="gpt-top"><b>تحدي المجموعات</b><span class="logo">ChatGPT</span></div>
+          <div class="gpt-grp"><small>مجموعة</small><strong>${t.n}</strong></div>
+          <div class="gpt-goal">الهدف: ${q.goal}</div>
+          <div class="gpt-q">${q.q}</div>
+          <div class="gpt-lbl">اختاري الإجابة الصحيحة مع مجموعتكِ:</div>
+          <div class="gpt-opts${x.solved?' solved':''}">${q.options.map((o,k)=>`<button class="gpt-opt${x.solved&&k===q.answer?' correct':''}${x.wrong.includes(k)?' wrong':''}" data-k="${k}"><span class="l">${L[k]}</span><span>${o}</span></button>`).join('')}</div>
+          <div class="gpt-why"><label>سبب اختياركن للإجابة:</label><textarea rows="1" maxlength="90"></textarea></div>
+          <div class="gpt-foot">${s.teacher||''}</div><div class="gpt-bar"></div>`;
+        const ta=$('textarea',scr); ta.value=x.why; ta.oninput=()=>{ x.why=ta.value; };
+        $$('.gpt-opt',scr).forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+        $('.star',el).disabled=!x.solved||x.star;
+        paintTabs(); msg(); };
+      const pick=k=>{ const q=s.items[cur], x=st[cur]; if(x.solved||x.wrong.includes(k)) return; const b=$$('.gpt-opt',scr)[k];
+        if(!x.sent){ x.sent=true; report('gpt',{g:cur, c:k, ok:k===q.answer}); }
+        if(k===q.answer){ x.solved=true; b.classList.add('correct'); $('.gpt-opts',scr).classList.add('solved'); celebrate(); FX.claps(b);
+          Teams.add(q.team,1,b); $('.star',el).disabled=false; }
+        else { x.wrong.push(k); b.classList.add('wrong','shake'); setTimeout(()=>b.classList.remove('shake'),500); Sound.wrong(); }
+        paintTabs(); msg(); };
+      tabs.forEach(b=>b.onclick=()=>{ show(+b.dataset.i); Sound.pop(); });
+      $('.prev',el).onclick=()=>show(cur-1); $('.next',el).onclick=()=>show(cur+1);
+      $('.star',el).onclick=e=>{ const x=st[cur]; if(!x.solved||x.star) return; x.star=true; Teams.add(s.items[cur].team,1,e.currentTarget); e.currentTarget.disabled=true; };
+      $('.again',el).onclick=()=>{ Object.assign(st[cur],{solved:false, wrong:[], why:'', star:false}); show(cur); };
+      ctx.keys=k=>{ const n=parseInt(k,10)||'١٢٣٤'.indexOf(k)+1; if(n>=1&&n<=4){ pick(n-1); return true; } };
+      show(0);
+      /* جهاز طالبة اختارت مجموعتها: يظهر سؤال مجموعتها فقط */
+      const mine=()=>{ const g=window.SY_TEAM, k=s.items.findIndex(q=>q.team===g); if(k<0) return;
+        tabs.forEach((b,j)=>{ b.disabled=j!==k; b.style.display=j===k?'':'none'; }); $('.gpt-nav',el).style.display='none'; show(k); };
+      ctx.onEnter.push(mine); addEventListener('sy-team',mine);
+    }
+  },
+
   exit:{
     html:s=>`${head(s)}<div class="s-body">
       <div class="exit">${s.cards.map(c=>`<div class="xcard st" style="background:${c.c}"><div class="xn">${c.n}</div><p>${c.t}</p></div>`).join('')}</div>

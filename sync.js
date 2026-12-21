@@ -37,8 +37,8 @@ const SYNC = {
   deck: 'logic-ai',
   /* 3) وضع كل نوع من الشرائح على أجهزة الطالبات */
   modes: {
-    answer: ['mcq', 'tf', 'challenge', 'brainstorm'],
-    read:   ['title', 'goals', 'read', 'tps', 'groups', 'hots', 'exit', 'closing']
+    answer: ['mcq', 'tf', 'challenge', 'brainstorm', 'gpt', 'kwl'],
+    read:   ['goals', 'read', 'tps', 'groups', 'hots', 'exit', 'closing']
     /* بقية الأنواع ← watch (تابعي الشرح مع المعلمة) */
   },
   sdk: 'https://www.gstatic.com/firebasejs/10.12.2/'
@@ -97,6 +97,9 @@ const SYNC = {
   .sy-card button{font-family:inherit;font-size:17px;font-weight:800;border:0;padding:11px 24px;border-radius:999px;background:var(--p);color:#fff;cursor:pointer}
   .sy-card button.ghost{background:var(--p5);color:var(--p)}
   .sy-card button.warn{background:#FFE4E6;color:#BE123C}
+  .sy-teams{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+  .sy-card .sy-teams button{background:var(--c);font-size:20px;padding:14px 20px;border-radius:18px;text-align:right}
+  #syChip .tm{font-family:inherit;font-weight:800;font-size:inherit;border:0;border-radius:999px;padding:5px 12px;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
   .sy-card .err{color:#E11D48;font-size:15px;min-height:22px;margin:4px 0 0}
   .sy-card .code{font-family:var(--font-head);font-size:64px;font-weight:900;color:var(--p);direction:ltr;letter-spacing:6px;margin:4px 0 10px}
   .sy-card .lnk{display:flex;align-items:center;gap:10px;text-align:start;margin:10px 0}
@@ -143,12 +146,14 @@ const SYNC = {
     /* ===================== المعلمة ===================== */
     function teacher(uid){
       let code = '', ref = null, ready = false, viewers = 0, ansOff = null, ideaOff = null, showRes = false, vOff = null;
-      const ovr = {};
+      const ovr = {}, seen = {};
       const modeOf = i => ovr[i] || defMode(i);
       const tally = document.createElement('div'); tally.className = 'sy-tally'; stage.appendChild(tally);
       const push = extra => ready ? ref.child('state').update(Object.assign({ slide: Deck.cur, mode: modeOf(Deck.cur), at: SV.TIMESTAMP }, extra || {})) : Promise.resolve();
 
-      Deck.go = function(n, first){ _go(n, first); push().catch(() => {}); paint(); listen(); };
+      let warned = 0;
+      const fail = () => { const t = Date.now(); if (t - warned > 4000){ warned = t; toast('⚠️ لم تصل الشريحة لأجهزة الطالبات — تأكدي من الإنترنت أو أعيدي الدخول'); } };
+      Deck.go = function(n, first){ _go(n, first); push().catch(fail); paint(); listen(); };
       clap = function(){ _clap(); push({ clap: SV.TIMESTAMP }).catch(() => {}); };
 
       const paint = () => { if (!ready) return; const m = modeOf(Deck.cur);
@@ -167,7 +172,7 @@ const SYNC = {
         if (!ready) return;
         const i = Deck.cur, sl = SLIDES[i], el = Deck.els[i];
         $$('.sy-vc', el).forEach(x => x.remove());
-        if (['mcq', 'tf', 'challenge'].includes(sl.type)){
+        if (['mcq', 'tf', 'challenge', 'gpt'].includes(sl.type)){
           const r = ref.child('answers/' + i);
           const cb = r.on('value', snap => {
             const all = []; snap.forEach(c => { all.push(c.val() || {}); });
@@ -176,6 +181,9 @@ const SYNC = {
               all.forEach(a => { if (a.mcq){ per[a.mcq.c] = (per[a.mcq.c] || 0) + 1; if (a.mcq.ok) ok++; } });
               $$('.opt', el).forEach((o, k) => { let b = $('.sy-vc', o); if (!b){ b = document.createElement('b'); b.className = 'sy-vc'; o.appendChild(b); } b.textContent = '👧 ' + per[k]; });
               tally.textContent = all.length ? `✍️ ${all.length} أجابت • ✅ ${ok} صحيحة من أول محاولة` : '⏳ بانتظار إجابات الطالبات…';
+            } else if (sl.type === 'gpt'){
+              let n = 0, ok = 0; all.forEach(a => Object.keys(a).forEach(k => { if (k[0] === 'g' && a[k]){ n++; if (a[k].ok) ok++; } }));
+              tally.textContent = all.length ? `💬 ${all.length} طالبة أجابت • ✅ ${n ? Math.round(ok / n * 100) : 0}% إجابات صحيحة من أول محاولة` : '⏳ بانتظار إجابات الطالبات…';
             } else if (sl.type === 'tf'){
               let n = 0, ok = 0; all.forEach(a => Object.keys(a).forEach(k => { if (k.startsWith('tf')){ n++; if (a[k]) ok++; } }));
               tally.textContent = all.length ? `✍️ ${all.length} طالبة • ✅ ${n ? Math.round(ok / n * 100) : 0}% إجابات صحيحة` : '⏳ بانتظار إجابات الطالبات…';
@@ -186,11 +194,12 @@ const SYNC = {
           });
           ansOff = () => r.off('value', cb);
         }
-        if (sl.type === 'brainstorm'){
-          const r = ref.child('ideas/' + i), ctx = Deck.ctx[i];
-          const cb = r.on('child_added', c => { const v = c.val(); if (v && v.t && ctx.addIdea) ctx.addIdea(v.t); });
+        if (sl.type === 'brainstorm' || sl.type === 'kwl'){
+          const r = ref.child('ideas/' + i), ctx = Deck.ctx[i], got = seen[i] || (seen[i] = new Set());
+          const cb = r.on('child_added', c => { if (got.has(c.key)) return; got.add(c.key); const v = c.val() || {}; if (!v.t) return;
+            if (sl.type === 'kwl'){ ctx.addKwl && ctx.addKwl(v.c | 0, v.t, v.g); } else if (ctx.addIdea) ctx.addIdea(v.t); });
           ideaOff = () => r.off('child_added', cb);
-          tally.textContent = '💭 أفكار الطالبات تظهر هنا مباشرة';
+          tally.textContent = sl.type === 'kwl' ? '📋 ما تكتبه الطالبات يظهر في الجدول مباشرة' : '💭 أفكار الطالبات تظهر هنا مباشرة';
         }
       }
 
@@ -260,8 +269,22 @@ const SYNC = {
         const i = Deck.cur, a = ref.child(`answers/${i}/${uid}`);
         if (kind === 'mcq') a.child('mcq').set({ c: d.c, ok: !!d.ok }).catch(() => {});
         else if (kind === 'tf') a.child('tf' + d.i).set(!!d.ok).catch(() => {});
+        else if (kind === 'gpt') a.child('g' + (d.g | 0)).set({ c: d.c | 0, ok: !!d.ok }).catch(() => {});
         else if (kind === 'ch') a.child('ch').set({ pts: d.pts | 0, n: d.n | 0 }).catch(() => {});
-        else if (kind === 'idea') ref.child('ideas/' + i).push({ t: String(d.t).slice(0, 80) }).catch(() => {});
+        else if (kind === 'idea') ref.child('ideas/' + i).push({ t: String(d.t).slice(0, 80), g: team() }).catch(() => {});
+        else if (kind === 'kwl') ref.child('ideas/' + i).push({ t: String(d.t).slice(0, 80), c: d.c | 0, g: team() }).catch(() => {});
+      };
+
+      /* 👥 مجموعة الطالبة: تختارها بعد دخول الغرفة (تُحفظ على جهازها، وتغيّرها من زر المجموعة في الشريط) */
+      let room = '';
+      const TK = () => 'sy-team-' + room;
+      const team = () => { const v = window.SY_TEAM; return (typeof v === 'number' && TEAMS[v]) ? v : -1; };
+      const setTeam = g => { window.SY_TEAM = g; try { localStorage.setItem(TK(), String(g)); } catch (e) {}
+        dispatchEvent(new Event('sy-team')); if (ready) apply(); };
+      const chooseTeam = () => {
+        const ov = overlay(`<div class="big">👥</div><h2>اختاري مجموعتكِ</h2><p>اضغطي على اسم مجموعتكِ</p>
+          <div class="sy-teams">${TEAMS.map((t, k) => `<button data-k="${k}" style="--c:${t.c}">${t.i} ${escH(t.n)}</button>`).join('')}</div>`);
+        ov.querySelectorAll('.sy-teams button').forEach(b => b.onclick = () => { setTeam(+b.dataset.k); ov.remove(); toast(`${TEAMS[+b.dataset.k].i} أهلًا بكِ في ${TEAMS[+b.dataset.k].n}`); });
       };
 
       Deck.go = function(n, first){ if (!applying && ready) return; _go(n, first); };
@@ -273,11 +296,16 @@ const SYNC = {
         const key = state.slide + m;
         if (ready && key !== lastKey){ if (m === 'answer') toast('✍️ دوركِ! أجيبي على جهازكِ'); else if (m === 'read') toast('📖 اقرئي الشريحة على جهازكِ'); }
         lastKey = key;
-        chip.innerHTML = `<i class="dot"></i><span>${{ answer: '✍️ أجيبي الآن', read: '📖 اقرئي', watch: '👀 تابعي المعلمة' }[m]}</span>`;
+        const g = team();
+        chip.innerHTML = `<i class="dot"></i><span>${{ answer: '✍️ أجيبي الآن', read: '📖 اقرئي', watch: '👀 تابعي المعلمة' }[m]}</span><span class="tl">${state.slide + 1}</span>
+          <button class="tm" title="تغيير المجموعة">${g >= 0 ? TEAMS[g].i + ' ' + escH(TEAMS[g].n) : '👥 اختاري مجموعتكِ'}</button>`;
+        chip.querySelector('.tm').onclick = chooseTeam;
       };
 
-      const join = room => {
-        ref = db.ref(`sessions/${room}/${DECK}`);
+      const join = r0 => {
+        room = r0; ref = db.ref(`sessions/${room}/${DECK}`);
+        try { const v = localStorage.getItem(TK()); if (v !== null && TEAMS[+v]) window.SY_TEAM = +v; } catch (e) {}
+        if (team() < 0) chooseTeam(); else dispatchEvent(new Event('sy-team'));
         const me = ref.child('viewers/' + uid);
         db.ref('.info/connected').on('value', s => { if (s.val()){ me.onDisconnect().remove(); me.set(SV.TIMESTAMP).catch(() => {}); } });
         ref.child('state').on('value', s => {
@@ -301,8 +329,8 @@ const SYNC = {
         ov.querySelector('.cd').focus();
       };
 
-      const fromUrl = clean(qs.get('room')), saved = clean(store.get()), room = fromUrl || saved;
-      if (room) checkCode(room).then(ok => { if (ok){ store.set(room); join(room); } else { store.set(''); ask(fromUrl ? 'رمز الفصل في الرابط غير صحيح' : ''); } });
+      const fromUrl = clean(qs.get('room')), saved = clean(store.get()), r1 = fromUrl || saved;
+      if (r1) checkCode(r1).then(ok => { if (ok){ store.set(r1); join(r1); } else { store.set(''); ask(fromUrl ? 'رمز الفصل في الرابط غير صحيح' : ''); } });
       else ask();
     }
   }
