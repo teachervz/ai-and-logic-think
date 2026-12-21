@@ -149,7 +149,9 @@ const SYNC = {
       const ovr = {}, seen = {};
       const modeOf = i => ovr[i] || defMode(i);
       const tally = document.createElement('div'); tally.className = 'sy-tally'; stage.appendChild(tally);
-      const push = extra => ready ? ref.child('state').update(Object.assign({ slide: Deck.cur, mode: modeOf(Deck.cur), at: SV.TIMESTAMP }, extra || {})) : Promise.resolve();
+      const push = extra => ready ? ref.child('state').update(Object.assign({ slide: Deck.cur, mode: modeOf(Deck.cur), at: SV.TIMESTAMP, teams: Teams.sc.slice() }, extra || {})) : Promise.resolve();
+      /* كل تغيير في نقاط المجموعات يصل لأجهزة الطالبات (للعرض فقط) */
+      const _save = Teams.save.bind(Teams); Teams.save = function(){ _save(); push().catch(() => {}); };
 
       let warned = 0;
       const fail = () => { const t = Date.now(); if (t - warned > 4000){ warned = t; toast('⚠️ لم تصل الشريحة لأجهزة الطالبات — تأكدي من الإنترنت أو أعيدي الدخول'); } };
@@ -176,20 +178,28 @@ const SYNC = {
           const r = ref.child('answers/' + i);
           const cb = r.on('value', snap => {
             const all = []; snap.forEach(c => { all.push(c.val() || {}); });
+            /* ملخص لكل مجموعة: أيقونتها + الصحيحة/عدد الإجابات */
+            const byG = {}; const addG = (g, ok) => { const k = TEAMS[g] ? g : -1; const o = byG[k] || (byG[k] = { n: 0, ok: 0 }); o.n++; if (ok) o.ok++; };
+            const sumG = () => Object.keys(byG).sort((a, b) => a - b).map(k => `${TEAMS[k] ? TEAMS[k].i : '👧'} ${byG[k].ok}/${byG[k].n}`).join('  ');
+            const ic = g => TEAMS[g] ? TEAMS[g].i : '👧';
             if (sl.type === 'mcq'){
-              const per = sl.options.map(() => 0); let ok = 0;
-              all.forEach(a => { if (a.mcq){ per[a.mcq.c] = (per[a.mcq.c] || 0) + 1; if (a.mcq.ok) ok++; } });
-              $$('.opt', el).forEach((o, k) => { let b = $('.sy-vc', o); if (!b){ b = document.createElement('b'); b.className = 'sy-vc'; o.appendChild(b); } b.textContent = '👧 ' + per[k]; });
-              tally.textContent = all.length ? `✍️ ${all.length} أجابت • ✅ ${ok} صحيحة من أول محاولة` : '⏳ بانتظار إجابات الطالبات…';
+              const per = sl.options.map(() => ''); let ok = 0;
+              all.forEach(a => { if (a.mcq){ per[a.mcq.c] = (per[a.mcq.c] || '') + ic(a.mcq.g); addG(a.mcq.g, a.mcq.ok); if (a.mcq.ok) ok++; } });
+              $$('.opt', el).forEach((o, k) => { let b = $('.sy-vc', o); if (!b){ b = document.createElement('b'); b.className = 'sy-vc'; o.appendChild(b); } b.textContent = per[k] || '0'; });
+              tally.textContent = all.length ? `✍️ ${all.length} أجابت • ✅ ${ok} صحيحة • ${sumG()}` : '⏳ بانتظار إجابات الطالبات…';
             } else if (sl.type === 'gpt'){
-              let n = 0, ok = 0; all.forEach(a => Object.keys(a).forEach(k => { if (k[0] === 'g' && a[k]){ n++; if (a[k].ok) ok++; } }));
-              tally.textContent = all.length ? `💬 ${all.length} طالبة أجابت • ✅ ${n ? Math.round(ok / n * 100) : 0}% إجابات صحيحة من أول محاولة` : '⏳ بانتظار إجابات الطالبات…';
+              const data = {}; const Q = q => data[q] || (data[q] = { a: [], r: [] });
+              all.forEach(a => Object.keys(a).forEach(k => { const v = a[k] || {}; const q = +k.slice(1);
+                if (k[0] === 'g'){ Q(q).a.push({ c: v.c | 0, ok: !!v.ok, g: v.g }); addG(v.g, v.ok); }
+                else if (k[0] === 'r' && v.t) Q(q).r.push({ t: String(v.t), g: v.g }); }));
+              Deck.ctx[i].remote && Deck.ctx[i].remote(data);
+              tally.textContent = all.length ? `💬 ${all.length} طالبة أجابت • ${sumG()}` : '⏳ بانتظار إجابات الطالبات…';
             } else if (sl.type === 'tf'){
-              let n = 0, ok = 0; all.forEach(a => Object.keys(a).forEach(k => { if (k.startsWith('tf')){ n++; if (a[k]) ok++; } }));
-              tally.textContent = all.length ? `✍️ ${all.length} طالبة • ✅ ${n ? Math.round(ok / n * 100) : 0}% إجابات صحيحة` : '⏳ بانتظار إجابات الطالبات…';
+              let n = 0, ok = 0; all.forEach(a => Object.keys(a).forEach(k => { if (k.startsWith('tf')){ const v = a[k], good = typeof v === 'object' ? !!(v && v.ok) : !!v; n++; if (good) ok++; addG(v && v.g, good); } }));
+              tally.textContent = all.length ? `✍️ ${all.length} طالبة • ✅ ${n ? Math.round(ok / n * 100) : 0}% صحيحة • ${sumG()}` : '⏳ بانتظار إجابات الطالبات…';
             } else {
-              const done = all.filter(a => a.ch); const avg = done.length ? (done.reduce((t, a) => t + a.ch.pts, 0) / done.length).toFixed(1) : 0;
-              tally.textContent = done.length ? `🏁 ${done.length} أنهت التحدي • متوسط النقاط ${avg} من ${sl.items.length}` : '⏳ بانتظار الطالبات…';
+              const done = all.filter(a => a.ch); done.forEach(a => addG(a.ch.g, a.ch.pts === a.ch.n)); const avg = done.length ? (done.reduce((t, a) => t + a.ch.pts, 0) / done.length).toFixed(1) : 0;
+              tally.textContent = done.length ? `🏁 ${done.length} أنهت التحدي • متوسط النقاط ${avg} من ${sl.items.length} • ${sumG()}` : '⏳ بانتظار الطالبات…';
             }
           });
           ansOff = () => r.off('value', cb);
@@ -267,19 +277,21 @@ const SYNC = {
       window.SYNC_REPORT = (kind, d) => {
         if (!ref) return;
         const i = Deck.cur, a = ref.child(`answers/${i}/${uid}`);
-        if (kind === 'mcq') a.child('mcq').set({ c: d.c, ok: !!d.ok }).catch(() => {});
-        else if (kind === 'tf') a.child('tf' + d.i).set(!!d.ok).catch(() => {});
-        else if (kind === 'gpt') a.child('g' + (d.g | 0)).set({ c: d.c | 0, ok: !!d.ok }).catch(() => {});
-        else if (kind === 'ch') a.child('ch').set({ pts: d.pts | 0, n: d.n | 0 }).catch(() => {});
+        const g = team();
+        if (kind === 'mcq') a.child('mcq').set({ c: d.c, ok: !!d.ok, g }).catch(() => {});
+        else if (kind === 'tf') a.child('tf' + d.i).set({ ok: !!d.ok, g }).catch(() => {});
+        else if (kind === 'gpt') a.child('g' + (d.g | 0)).set({ c: d.c | 0, ok: !!d.ok, g }).catch(() => {});
+        else if (kind === 'gptr') a.child('r' + (d.g | 0)).set({ t: String(d.t).slice(0, 80), g }).catch(() => {});
+        else if (kind === 'ch') a.child('ch').set({ pts: d.pts | 0, n: d.n | 0, g }).catch(() => {});
         else if (kind === 'idea') ref.child('ideas/' + i).push({ t: String(d.t).slice(0, 80), g: team() }).catch(() => {});
         else if (kind === 'kwl') ref.child('ideas/' + i).push({ t: String(d.t).slice(0, 80), c: d.c | 0, g: team() }).catch(() => {});
       };
 
-      /* 👥 مجموعة الطالبة: تختارها بعد دخول الغرفة (تُحفظ على جهازها، وتغيّرها من زر المجموعة في الشريط) */
+      /* 👥 مجموعة الطالبة: تختارها في كل عرض بعد دخول الغرفة (تبقى عند إعادة تحميل الصفحة فقط، وتغيّرها من زر المجموعة في الشريط) */
       let room = '';
       const TK = () => 'sy-team-' + room;
       const team = () => { const v = window.SY_TEAM; return (typeof v === 'number' && TEAMS[v]) ? v : -1; };
-      const setTeam = g => { window.SY_TEAM = g; try { localStorage.setItem(TK(), String(g)); } catch (e) {}
+      const setTeam = g => { window.SY_TEAM = g; try { sessionStorage.setItem(TK(), String(g)); } catch (e) {}
         dispatchEvent(new Event('sy-team')); if (ready) apply(); };
       const chooseTeam = () => {
         const ov = overlay(`<div class="big">👥</div><h2>اختاري مجموعتكِ</h2><p>اضغطي على اسم مجموعتكِ</p>
@@ -304,13 +316,15 @@ const SYNC = {
 
       const join = r0 => {
         room = r0; ref = db.ref(`sessions/${room}/${DECK}`);
-        try { const v = localStorage.getItem(TK()); if (v !== null && TEAMS[+v]) window.SY_TEAM = +v; } catch (e) {}
+        try { const v = sessionStorage.getItem(TK()); if (v !== null && TEAMS[+v]) window.SY_TEAM = +v; } catch (e) {}
+        window.SY_RO = true; document.body.classList.add('sy-ro');   // النقاط تظهر للطالبات للعرض فقط
         if (team() < 0) chooseTeam(); else dispatchEvent(new Event('sy-team'));
         const me = ref.child('viewers/' + uid);
         db.ref('.info/connected').on('value', s => { if (s.val()){ me.onDisconnect().remove(); me.set(SV.TIMESTAMP).catch(() => {}); } });
         ref.child('state').on('value', s => {
           const v = s.val() || {};
           state.slide = Math.max(0, Math.min(Deck.els.length - 1, v.slide | 0)); state.mode = v.mode || null;
+          if (Array.isArray(v.teams) && v.teams.length === TEAMS.length){ Teams.sc = v.teams.map(x => x | 0); Teams.render(); }
           apply(); ready = true;
           if (v.clap && lastClap !== null && v.clap !== lastClap) _clap();
           lastClap = v.clap || 0;

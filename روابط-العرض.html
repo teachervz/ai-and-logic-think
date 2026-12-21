@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>روابط العرض – التفكير المنطقي والذكاء الاصطناعي</title>
+<style>
+  body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:#F5F3FF;color:#2E1065;line-height:1.8}
+  .wrap{max-width:760px;margin:40px auto;padding:0 20px}
+  h1{font-size:28px;margin:0 0 4px}
+  .sub{color:#6B5B95;margin:0 0 28px}
+  .card{background:#fff;border-radius:20px;padding:22px 26px;margin-bottom:20px;box-shadow:0 8px 24px rgba(76,29,149,.1);border-inline-start:8px solid var(--c)}
+  .card h2{margin:0 0 6px;font-size:22px}
+  .card p{margin:0 0 12px;color:#4B4568}
+  .link{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .link a{flex:1;min-width:0;direction:ltr;text-align:left;background:#F5F3FF;border-radius:12px;padding:10px 14px;color:#5B21B6;font-weight:700;word-break:break-all;text-decoration:none}
+  .link button{border:0;border-radius:999px;background:var(--c);color:#fff;font:inherit;font-weight:700;padding:8px 20px;cursor:pointer}
+  .code{display:inline-block;font-size:26px;font-weight:900;letter-spacing:4px;background:#F5F3FF;border-radius:12px;padding:2px 16px;direction:ltr}
+  ol{margin:0;padding-inline-start:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔗 روابط العرض التفاعلي</h1>
+  <p class="sub">درس التفكير المنطقي والذكاء الاصطناعي — أ. نجلا الرشيدي</p>
+
+  <div class="card" style="--c:#7C3AED">
+    <h2>👩‍🏫 رابط المعلمة</h2>
+    <p>يُفتح على جهاز العرض (السبورة)، ثم تدخلين رمزكِ <b>102</b> ورقمكِ السري.</p>
+    <div class="link"><a href="https://cyber-security-39844.web.app/?teacher" target="_blank">https://cyber-security-39844.web.app/?teacher</a><button>نسخ</button></div>
+  </div>
+
+  <div class="card" style="--c:#10B981">
+    <h2>👧 رابط الطالبات</h2>
+    <p>رابط مباشر يُدخل الطالبة إلى فصلكِ فورًا، ثم تختار مجموعتها:</p>
+    <div class="link"><a href="https://cyber-security-39844.web.app/?room=102" target="_blank">https://cyber-security-39844.web.app/?room=102</a><button>نسخ</button></div>
+    <p style="margin-top:12px">أو تفتح الرابط العام وتكتب رمز الفصل <span class="code">102</span></p>
+    <div class="link"><a href="https://cyber-security-39844.web.app/" target="_blank">https://cyber-security-39844.web.app/</a><button>نسخ</button></div>
+  </div>
+
+  <div class="card" style="--c:#F59E0B">
+    <h2>📝 قبل الحصة</h2>
+    <ol>
+      <li>افتحي رابط المعلمة على جهاز العرض وسجّلي الدخول، وتأكدي أن أسفل الشاشة يظهر فيه <b>🏫 102</b> بنقطة خضراء.</li>
+      <li>أرسلي رابط الطالبات، وكل طالبة تختار مجموعتها عند الدخول.</li>
+      <li>لحصة جديدة: من زر 🔗 في شريط العرض اختاري «مسح الإجابات» حتى تبدأ الحصة نظيفة.</li>
+    </ol>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('.link').forEach(function(l){
+    var a=l.querySelector('a'), b=l.querySelector('button');
+    b.onclick=function(){ (navigator.clipboard?navigator.clipboard.writeText(a.href):Promise.reject()).then(function(){ b.textContent='✔ تم النسخ'; setTimeout(function(){ b.textContent='نسخ'; },1500); },function(){ prompt('انسخي الرابط:', a.href); }); };
+  });
+</script>
+</body>
+</html>

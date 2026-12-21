@@ -951,6 +951,22 @@ html,body{background:#03050F}
 .gpt-acts .btn{width:100%}
 .gpt-nav{display:flex;gap:12px}
 .gpt-nav .btn{flex:1}
+/* أجهزة الطالبات: النقاط للعرض فقط */
+body.sy-ro .wl-anthem{display:none}   /* النشيد الوطني يعمل على جهاز المعلمة فقط */
+body.sy-ro #teamBar button{pointer-events:none;cursor:default}
+body.sy-ro #teamModal .tbtns,body.sy-ro #teamModal .treset{display:none}
+/* إجابات المجموعات من الأجهزة (عند المعلمة) */
+.gpt-live{background:rgba(255,255,255,.08);border:2px solid rgba(34,211,238,.4);border-radius:22px;padding:14px 18px;margin-bottom:16px;color:var(--on);font-size:24px;font-weight:700;max-height:330px;overflow:auto}
+.gpt-live:empty{display:none}
+.gpt-live h4{margin:0 0 8px;font-size:24px;color:var(--cyan-l)}
+.gpt-live .row{display:flex;gap:10px;align-items:center;margin:4px 0}
+.gpt-live .row b{min-width:42px;text-align:center;border-radius:10px;padding:0 6px;background:rgba(255,255,255,.14)}
+.gpt-live .row b.ok{background:#10B981}
+.gpt-live .why{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.25);font-size:22px;line-height:1.5}
+.gpt-tab .tk small{font-size:20px;background:#0EA5E9;color:#fff;border-radius:999px;padding:0 10px}
+.gpt-send{display:none;font:800 18px var(--font);border:0;border-radius:999px;background:var(--c);color:#fff;padding:4px 16px;margin-top:6px;cursor:pointer}
+body.sy-student .gpt-send{display:inline-block}
+.gpt-send[disabled]{opacity:.5}
 body.sy-student .gpt-acts .star{display:none}
 </style>
 </head>
@@ -1669,8 +1685,8 @@ const T = {
     init:(el,s,ctx)=>{
       const au=new Audio(s.anthem); au.preload='auto'; const b=$('.wl-anthem',el);
       const set=on=>{ b.textContent=on?'⏸ إيقاف النشيد':'🇸🇦 النشيد الوطني ▶'; b.classList.toggle('on',on); };
-      const play=()=>au.play().then(()=>set(true)).catch(()=>{ set(false); toast('🔊 اضغطي زر النشيد لتشغيله',3000); });
-      b.onclick=()=>{ if(au.paused) play(); else { au.pause(); set(false); } };
+      const play=()=>window.SY_RO ? Promise.resolve() : au.play().then(()=>set(true)).catch(()=>{ set(false); toast('🔊 اضغطي زر النشيد لتشغيله',3000); });
+      b.onclick=()=>{ if(window.SY_RO) return; if(au.paused) play(); else { au.pause(); set(false); } };
       au.onended=()=>{ au.currentTime=0; set(false); };
       ctx.onEnter.push(()=>{ au.currentTime=0; play(); });
       ctx.onLeave.push(()=>{ au.pause(); au.currentTime=0; set(false); });
@@ -2370,6 +2386,7 @@ const T = {
       </div>
       <div class="gpt-phone st"><div class="gpt-scr"></div></div>
       <div class="gpt-side st">
+        <div class="gpt-live"></div>
         <div class="gpt-fb"></div>
         <div class="gpt-acts">
           <button class="btn amber star">🌟 تعليل منطقي مميز +1</button>
@@ -2393,12 +2410,22 @@ const T = {
           <div class="gpt-q">${q.q}</div>
           <div class="gpt-lbl">اختاري الإجابة الصحيحة مع مجموعتكِ:</div>
           <div class="gpt-opts${x.solved?' solved':''}">${q.options.map((o,k)=>`<button class="gpt-opt${x.solved&&k===q.answer?' correct':''}${x.wrong.includes(k)?' wrong':''}" data-k="${k}"><span class="l">${L[k]}</span><span>${o}</span></button>`).join('')}</div>
-          <div class="gpt-why"><label>سبب اختياركن للإجابة:</label><textarea rows="1" maxlength="90"></textarea></div>
+          <div class="gpt-why"><label>سبب اختياركن للإجابة:</label><textarea rows="1" maxlength="80"></textarea><button class="gpt-send"${x.whySent?' disabled':''}>${x.whySent?'✔ أُرسل':'📨 أرسلي السبب'}</button></div>
           <div class="gpt-foot">${s.teacher||''}</div><div class="gpt-bar"></div>`;
         const ta=$('textarea',scr); ta.value=x.why; ta.oninput=()=>{ x.why=ta.value; };
+        $('.gpt-send',scr).onclick=e=>{ const t=ta.value.trim(); if(!t||x.whySent) return; x.whySent=true; report('gptr',{g:cur,t}); e.currentTarget.disabled=true; e.currentTarget.textContent='✔ أُرسل'; toast('📨 وصل سببكِ للمعلمة'); };
         $$('.gpt-opt',scr).forEach(b=>b.onclick=()=>pick(+b.dataset.k));
         $('.star',el).disabled=!x.solved||x.star;
-        paintTabs(); msg(); };
+        paintTabs(); msg(); live(); };
+      /* إجابات الأجهزة: remote[سؤال] = {a:[{c,ok,g}], r:[{t,g}]} — تملؤها sync.js عند المعلمة */
+      let remote={};
+      const live=()=>{ const box=$('.gpt-live',el), d=remote[cur];
+        tabs.forEach((b,k)=>{ const n=(remote[k]&&remote[k].a.length)||0; if(!st[k].solved) $('.tk',b).innerHTML=n?`<small>📲 ${n}</small>`:''; });
+        if(!d||(!d.a.length&&!d.r.length)){ box.innerHTML=''; return; } const q=s.items[cur];
+        const icons=arr=>arr.map(a=>TEAMS[a.g]?TEAMS[a.g].i:'👧').join('');
+        box.innerHTML=`<h4>📲 إجابات الأجهزة (${d.a.length})</h4>`+q.options.map((o,k)=>{ const who=d.a.filter(a=>a.c===k); return who.length?`<div class="row"><b class="${k===q.answer?'ok':''}">${L[k]}</b><span>${who.length} ${icons(who)}</span></div>`:''; }).join('')
+          +(d.r.length?`<div class="why">💬 ${d.r.map(r=>`${TEAMS[r.g]?TEAMS[r.g].i:'👧'} ${esc(r.t)}`).join('<br>💬 ')}</div>`:''); };
+      ctx.remote=data=>{ remote=data||{}; live(); };
       const pick=k=>{ const q=s.items[cur], x=st[cur]; if(x.solved||x.wrong.includes(k)) return; const b=$$('.gpt-opt',scr)[k];
         if(!x.sent){ x.sent=true; report('gpt',{g:cur, c:k, ok:k===q.answer}); }
         if(k===q.answer){ x.solved=true; b.classList.add('correct'); $('.gpt-opts',scr).classList.add('solved'); celebrate(); FX.claps(b);
@@ -2529,11 +2556,11 @@ const Teams = {
   sc: (()=>{ try{ const v=JSON.parse(localStorage.getItem('najla-teams-v1')); if(Array.isArray(v)&&v.length===TEAMS.length) return v; }catch(e){} return TEAMS.map(()=>0); })(),
   save(){ try{ localStorage.setItem(this.key, JSON.stringify(this.sc)); }catch(e){} },
   lead(){ const m=Math.max(...this.sc); return m>0 ? m : -1; },
-  add(i,d=1,fromEl){ this.sc[i]=Math.max(0,this.sc[i]+d); this.save(); this.render();
+  add(i,d=1,fromEl){ if(window.SY_RO) return; this.sc[i]=Math.max(0,this.sc[i]+d); this.save(); this.render();
     if(d>0){ Sound.pop(); const r=(fromEl||$$('#teamBar button')[i]).getBoundingClientRect();
       const f=document.createElement('div'); f.className='tplus'; f.textContent=`+${d} ${TEAMS[i].i}`;
       f.style.left=(r.left+r.width/2)+'px'; f.style.top=(r.top-6)+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),1100); } },
-  reset(){ if(!confirm('تصفير نقاط كل المجموعات؟')) return; this.sc=TEAMS.map(()=>0); this.save(); this.render(); },
+  reset(){ if(window.SY_RO) return; if(!confirm('تصفير نقاط كل المجموعات؟')) return; this.sc=TEAMS.map(()=>0); this.save(); this.render(); },
   render(){ const L=this.lead(), mx=Math.max(1,...this.sc);
     $$('#teamBar button').forEach((b,i)=>{ $('b',b).textContent=this.sc[i]; b.classList.toggle('lead', this.sc[i]===L); });
     $$('#teamModal .trow').forEach((r,i)=>{ $('.tsc',r).textContent=this.sc[i]; $('.tbar i',r).style.width=(this.sc[i]/mx*100)+'%';
